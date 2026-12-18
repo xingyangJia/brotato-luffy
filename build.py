@@ -1,4 +1,4 @@
-"""Import the Mod's textures with Godot 3 and produce a Workshop ZIP."""
+"""Import the Mod's textures and audio with Godot 3 and produce a Workshop ZIP."""
 
 import argparse
 import json
@@ -14,18 +14,19 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parent
 MOD_PATH = Path("mods-unpacked/StrawHat-Luffy")
 SOURCE = ROOT / MOD_PATH
-SOURCE_EXTENSIONS = {".gd", ".tres", ".tscn", ".json", ".png"}
+IMPORTED_MEDIA = {".png": "stex", ".wav": "sample"}
+SOURCE_EXTENSIONS = {".gd", ".tres", ".tscn", ".json", *IMPORTED_MEDIA}
 PROJECT_SETTINGS = """config_version=4
 
 [application]
-config/name="StrawHat Luffy Texture Import"
+config/name="StrawHat Luffy Media Import"
 
 [rendering]
 quality/driver/driver_name="GLES2"
 """
 
 
-def import_textures(godot, stage, user_data):
+def import_media(godot, stage, user_data):
     (stage / "project.godot").write_text(PROJECT_SETTINGS, encoding="utf-8")
     user_data.mkdir()
     env = dict(os.environ, APPDATA=str(user_data), LOCALAPPDATA=str(user_data))
@@ -35,16 +36,17 @@ def import_textures(godot, stage, user_data):
         errors="replace", env=env, timeout=90, check=False,
     )
     if result.returncode != 0 or not re.search(r"Godot Engine v3\.", result.stdout):
-        raise RuntimeError(f"Godot 3 texture import failed:\n{result.stdout}")
+        raise RuntimeError(f"Godot 3 media import failed:\n{result.stdout}")
     return result.stdout
 
 
-def texture_import_paths(png, stage):
-    remap = png.with_suffix(".png.import")
+def media_import_paths(source, stage):
+    remap = source.with_suffix(source.suffix + ".import")
     metadata = remap.read_text(encoding="utf-8")
-    targets = re.findall(r'"res://(\.import/[^"]+\.stex)"', metadata)
+    extension = IMPORTED_MEDIA[source.suffix]
+    targets = re.findall(rf'"res://(\.import/[^"]+\.{extension})"', metadata)
     if not targets:
-        raise RuntimeError(f"No imported texture for {png.name}")
+        raise RuntimeError(f"No imported asset for {source.name}")
     imports = {remap, *(stage / target for target in targets)}
     for file in imports:
         if not file.is_file():
@@ -69,13 +71,13 @@ def build(godot, output):
                 shutil.copyfile(file, target)
                 files.add(target)
 
-        log = import_textures(godot, stage, scratch / "userdata")
-        textures = [file for file in files if file.suffix == ".png"]
+        log = import_media(godot, stage, scratch / "userdata")
+        media = [file for file in files if file.suffix in IMPORTED_MEDIA]
         try:
-            for png in textures:
-                files.update(texture_import_paths(png, stage))
+            for source in media:
+                files.update(media_import_paths(source, stage))
         except (FileNotFoundError, RuntimeError) as exc:
-            raise RuntimeError(f"Texture import did not finish:\n{log}") from exc
+            raise RuntimeError(f"Media import did not finish:\n{log}") from exc
 
         archive_path = scratch / filename
         with ZipFile(archive_path, "w", compression=ZIP_DEFLATED) as archive:

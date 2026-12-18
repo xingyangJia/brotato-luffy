@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>路飞动作辨识试玩</title>
+  <link rel="stylesheet" href="player.css">
+  <script defer src="clips.js"></script>
+  <script defer src="player.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>路飞动作辨识试玩</h1>
+        <p>请按自己的观察作答。可以重播、暂停和逐帧查看。</p>
+      </div>
+      <strong id="progress"></strong>
+    </header>
+
+    <section aria-labelledby="question">
+      <h2 id="question" tabindex="-1"></h2>
+      <div id="stage">
+        <video id="clip" preload="auto" playsinline muted aria-label="当前测试片段"></video>
+        <button id="mark-surface" type="button" aria-label="标记画面上的位置。可以用方向键移动准星。" hidden></button>
+        <span id="marker" aria-hidden="true" hidden></span>
+        <span id="crosshair" aria-hidden="true" hidden></span>
+      </div>
+      <div class="transport" aria-label="播放控制">
+        <button type="button" id="play" disabled>播放</button>
+        <button type="button" id="back-frame" aria-label="上一帧" disabled>−1 帧</button>
+        <button type="button" id="forward-frame" aria-label="下一帧" disabled>+1 帧</button>
+        <input id="seek" type="range" min="0" max="0" step="0.001" value="0" aria-label="播放位置" disabled>
+        <output id="clock" for="seek" aria-live="off">0.00 / 0.00 秒</output>
+        <span id="scale"></span>
+      </div>
+      <p id="media-error" role="alert" hidden>视频无法读取。请完整解压试玩包，并用浏览器重新打开 index.html。</p>
+
+      <div class="answers">
+        <div id="choices" role="group" aria-label="档位选项" hidden></div>
+        <p id="point-help" hidden>暂停后，在画面上点选位置。可以重新点选。</p>
+        <button id="mark-time" type="button" hidden disabled>标记当前时刻</button>
+        <button id="unsure" type="button" aria-pressed="false">看不准</button>
+      </div>
+      <p id="answer-status" role="status"></p>
+    </section>
+
+    <footer>
+      <nav aria-label="片段导航">
+        <button type="button" id="previous">上一段</button>
+        <button type="button" id="next">下一段</button>
+      </nav>
+      <button type="button" id="download" disabled>导出答卷</button>
+    </footer>
+  </main>
+</body>
+</html>

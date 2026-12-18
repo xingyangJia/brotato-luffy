@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=2]
+
+[sub_resource type="Shader" id=1]
+code = "shader_type canvas_item;
+uniform float charge = 0.0;
+uniform float base_coated = 0.0;
+uniform float fifth = 0.0;
+uniform float reversed = 0.0;
+void fragment() {
+    vec4 ink = texture(TEXTURE, UV);
+    float shade = dot(ink.rgb, vec3(0.30, 0.59, 0.11));
+    vec3 enamel = mix(vec3(0.055, 0.03, 0.082), vec3(0.35, 0.095, 0.275), smoothstep(0.22, 0.74, shade));
+    enamel += vec3(0.48, 0.56, 0.63) * smoothstep(0.71, 0.89, shade);
+    float x = mix(UV.x, 1.0 - UV.x, reversed);
+    float edge = mix(0.79, 0.22, charge);
+    float coat = smoothstep(edge - 0.05, edge + 0.055, x);
+    float glint = (1.0 - smoothstep(0.0, 0.055, abs(x - edge))) * charge;
+    vec3 underneath = mix(ink.rgb, enamel, base_coated);
+    vec3 pearl = mix(vec3(0.59, 0.38, 0.68), vec3(1.0, 0.94, 1.0), smoothstep(0.13, 0.86, shade));
+    underneath = mix(underneath, pearl, fifth);
+    COLOR *= vec4(mix(underneath, enamel * vec3(0.81, 0.89, 1.15), coat) + vec3(0.43, 0.16, 0.64) * glint * 0.32, ink.a);
+}"
+
+[resource]
+shader = SubResource( 1 )

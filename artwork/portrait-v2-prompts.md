@@ -1,0 +1,15 @@
+# 索隆和娜美立绘修订
+
+用内置 ImageGen 编辑现有角色原画。输入为角色素材图集左上格的原画裁片，以透明 PNG 输出。
+
+## 索隆
+
+```text
+Use case: precise-object-edit. Asset type: one transparent full-body chibi sprite for the user's arena-game mod. Image 1 is the user's existing green-haired swordsman portrait and the drawing to revise. Keep the original compact roughly three-head proportions, warm cel-painted fills, heavy plum-black contour, full-body neutral battle stance, gently tilted three-quarter game view, and the ivory and jade nautical palette. Strengthen recognition from the original drawing: replace the long floppy bangs with a very short dense vivid moss-green spiky crop, leaving the forehead clean. On the character's own left side (right side as seen in the image), draw one clearly closed eye crossed by a single dark short vertical scar, and exactly three small gold hoop earrings on that same exposed ear. Only the other eye is open and sharp, with a calm confident half-smile. Keep him dressed in a clean dark green wrap coat, glimpses of a cream lining, one broad burgundy waist sash and chunky black boots. Make exactly three clearly separated simple sword hilts with short visible sheaths clustered at his left hip, each sheathed and readable. Keep the original one relaxed raised fist and one lowered hand. Keep the illustration practical at 50–90 pixels, with large color blocks and distinct shapes. Center the single isolated character, with all hair, boots, and sword ends inside the frame and some clear space around them. True transparent background. No ground shadow, glow, labels, symbols, checkerboard, weapon in hand, other subjects, scene, or replicas of an existing game sprite.
+```
+
+## 娜美
+
+```text
+Use case: precise-object-edit. Asset type: one transparent full-body chibi sprite for the user's arena-game mod. Image 1 is the user's existing orange-haired weather navigator portrait and the drawing to revise. Keep her existing compact roughly three-head proportions, warm cel-painted coloring, heavy dark outline, adult chibi face, orange hair, front-biased three-quarter angle, and a confident relaxed ready stance with both hands empty. Strengthen recognition: simplify the bulky upper jacket silhouette and change her hair to long saturated carrot-orange waves extending below her shoulders, with one bold side-swept fringe. Let most of the waves fall behind or on her right side so her own left upper arm is visible on the right of the image. On that bare left upper arm, paint one clear, bold, simple dark blue curl with a short branching stroke, legible at game icon scale. Give her a sleeveless cream sailor top with two broad turquoise stripes, fitted deep blue cuffed sailing trousers, and chunky warm tan deck boots. A small gold earring and natural confident smile are enough. Readable strong colored silhouettes at 50–90 pixels, crisp simple finishes and controlled shading that match the provided sprite. Center the single isolated upright full-body figure with all hair and shoes visible, spare margin, true transparent background. No cast shadow, glow, scene, floating props, staff, text, checkerboard, logo, watermark, or replica of an existing game sprite.
+```

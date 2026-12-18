@@ -1,8 +1,8 @@
 {
   "name": "Luffy",
   "namespace": "StrawHat",
-  "version_number": "1.1.0",
-  "description": "Straw Hat Luffy unlocks Gears as the waves progress. Change forms between waves and awaken Gear Five in combat.",
+  "version_number": "1.8.4",
+  "description": "Play as Luffy, Zoro, Nami or Sanji. Each has their own gear and combat style, from Gear forms and sword techniques to weather control and moving kick combos. Includes Haki, crew support and voyage contracts for Luffy.",
   "website_url": "",
   "dependencies": [],
   "extra": {

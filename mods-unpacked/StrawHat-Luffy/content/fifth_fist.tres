@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=2]
+
+[sub_resource type="Shader" id=1]
+code = "shader_type canvas_item;
+void fragment() {
+    vec4 ink = texture(TEXTURE, UV);
+    float light = dot(ink.rgb, vec3(0.30, 0.59, 0.11));
+    vec3 cream = mix(vec3(0.26, 0.14, 0.31), vec3(1.0, 0.96, 0.86), smoothstep(0.13, 0.58, light));
+    COLOR *= vec4(cream, ink.a);
+}"
+
+[resource]
+shader = SubResource( 1 )

@@ -4,13 +4,19 @@
 
 [查看实战截图](workshop/gameplay.png)
 
-[后续扩展架构](#后续扩展架构)
+[开发计划与内部试玩记录](DEVELOPMENT_PLAN.md) · [扩展架构](#后续扩展架构)
 
 ## 本地试玩
 
-1. 下载 [StrawHat-Luffy-1.1.0.zip](dist/StrawHat-Luffy-1.1.0.zip)。更新时用它替换旧版 ZIP。
+[下载 1.8.4 修复包](dist/StrawHat-Luffy-1.8.4.zip) · [商店与续局回归测试](qa/shop_resume.gd)
+
+1.8.4 修复了三处商店问题。买空货架后领取「突围」奖励，原版赠送的免费刷新在续局后仍可使用。武器栏已满时，定向刷新会检查已装备系列中可合成的阶级。购买宝船货物或领取护送道具后，道具栏和货架上的属性预览会立即更新。
+
+1.8.3 修复了「突围」刷新覆盖锁定商品的问题。商店改选档位后立即保存，第一次用四档出发后，即使中途退出再继续，也会保留已锁定的分支。
+
+1. 下载上方的内部试玩 ZIP。更新时用它替换旧版 ZIP。
 2. 在启用了本地 ZIP 的测试环境中，把 ZIP 原样放进与 Brotato.exe 同级的 `mods` 文件夹，或放进 `--mods-path` 指定的目录。通过 Steam 创意工坊试玩时，按下方流程上传并订阅条目。 [ModLoader 启动参数](https://wiki.godotmodding.com/guides/integration/cli_args/)
-3. 启动游戏，在主菜单的 Mods 中确认 StrawHat-Luffy 已启用，开始单人新局。草帽路飞默认解锁，初始武器是 I 阶橡胶手枪。
+3. 启动游戏，在主菜单的 Mods 中确认 StrawHat-Luffy 已启用，开始单人新局。路飞、索隆、娜美和山治均默认解锁，各自有可选的 I 阶初始武器。
 
 ## 玩法
 
@@ -40,9 +46,39 @@
 
 五档每波可触发一次，快速连续命中每 0.35 秒至多增加一格能量。进入战斗后，可在右上角查看当前档位和五档充能。
 
+### 霸气与伙伴
+
+打完第 8 波后，打开商店顶部的「下一波」档位菜单，再进入「霸气与伙伴」选择武装色、见闻色或霸王色。打完第 12 波可确认索隆、娜美或乔巴为本局伙伴。
+
+战斗中可在右上角查看充能、冷却和补给状态。伙伴实际造成的伤害或回复的生命会显示在菜单和局末界面。重新进入游戏选择「继续」会恢复已确认的选择和累计数据。
+
+### 悬赏航线
+
+打完第 4 波后，从商店「下一波」菜单打开「悬赏航线」，为下一波接追猎、护送或突围悬赏。完成后回商店领奖。第 6 波后可买两波料理，或先探查宝船再决定是否买货。第 14 波后可接海军围捕，首胜解锁悬赏徽记。
+
+局末从「进度」里的「航线记录」查看悬赏结果和本局构筑。 [航线数值与验收](DEVELOPMENT_PLAN.md#15-悬赏航线)
+
+### 索隆
+
+从原版角色选择界面选索隆，再选疾风快刀或双刀断浪。快刀靠移动蓄势，下一次主击带出窄线追斩；重刀靠停步蓄势，下一次主击横扫前方。两把剑都可升到 IV 阶，也能在同一局混搭。踏浪绑带缩短快刀所需移动距离，沉锻砥石缩短重刀所需停步时间。
+
+战斗右上角会显示已装备剑术的蓄势进度。商店顶部的「剑势」可查招式和切换简化特效。 [剑术数值与验收](DEVELOPMENT_PLAN.md#16-独立角色索隆)
+
+### 娜美
+
+娜美有 +2 元素伤害、+5 收获和 −2 护甲。雷雨天候棒远程命中后标记落点，随后落雷并减速。拾潮风杖在拾取 8 次地面材料后蓄满，下一次扫击命中会在脚下展开顺风圈。进圈拾取每次多得 1 份材料，每圈最多 5 份。
+
+两把武器都可升到 IV 阶，也能同时装备。导雷电容扩大落雷范围并缩短冷却，航海账本延长顺风圈并提高每波收益上限。商店的「天候笔记」可查看招式并切换简化特效。 [娜美数值与验收](DEVELOPMENT_PLAN.md#17-独立角色娜美)
+
+### 山治
+
+山治有 +10% 移速、+3 近战伤害和 −5 远程伤害。火步连踢需要在每段命中之间实际移动，第三段会沿标记位置追加两脚。旋岚踢需要走位后转向，命中时会扫开身边的敌人。
+
+两套踢技都可升到 IV 阶，也能同时装备。轻焰鞋垫延长火步接招时间，旋风鞋扣让转向更快成招。用商店的「踢技笔记」查看触发条件或切换简化特效。 [山治数值与验收](DEVELOPMENT_PLAN.md#18-独立角色山治)
+
 ## 提交 Steam 创意工坊
 
-1. 本地试玩后，准备 [Mod ZIP](dist/StrawHat-Luffy-1.1.0.zip) 和 [512 × 512 工坊封面](workshop/cover.png)。
+1. 本地试玩后，准备 [Mod ZIP](dist/StrawHat-Luffy-1.8.4.zip) 和 [512 × 512 工坊封面](workshop/cover.png)。
 2. 在 Steam 的游戏属性中打开「测试版」，选择 modding 分支。从 Steam 启动游戏时选择工坊上传器。
 3. 在上传器选择 ZIP 和封面。首发时留空 Workshop ID。更新时填工坊页面网址里的条目 ID。
 4. 上传后从 Steam 的创意工坊进入条目页面，填写下方标题和简介。Steam 默认隐藏新条目，可在页面上调整可见性。上传前按 Steam 协议确认所用内容的权利。 [工坊上传指南](https://steamcommunity.com/sharedfiles/filedetails/?id=2931079751) · [Steam 订户协议](https://store.steampowered.com/subscriber_agreement/)
@@ -55,7 +91,7 @@
 
 > Q 版草帽路飞来到了《土豆兄弟》！用橡胶手枪打怪，随波次解锁快拳、巨人拳和四档分支。到后期靠命中蓄满能量，短时间进入五档，把围过来的怪群弹开。
 >
-> 包含 1 个角色、1 把四阶专属武器和 2 件专属道具。支持简体中文和英文。适配 Steam Windows 版 1.2.0.3 单人模式，基础游戏即可游玩。
+> 还可以选择索隆、娜美和山治，体验剑术、天候和踢技。支持简体中文和英文。适配 Steam Windows 版 1.2.0.3 单人模式，基础游戏即可游玩。
 
 ## 修改和打包
 
@@ -81,9 +117,10 @@ python build.py --godot "C:\path\to\Godot_v3.7-dev1_win64.exe"
 | 各档位的拳头动作、范围和追加伤害 | [content/rubber_pistol.gd](mods-unpacked/StrawHat-Luffy/content/rubber_pistol.gd) |
 | 道具属性、价格、阶级和持有上限 | [草帽](mods-unpacked/StrawHat-Luffy/content/straw_hat.tres) · [带骨肉](mods-unpacked/StrawHat-Luffy/content/bone_meat.tres) |
 | 专属装备的商店和宝箱规则 | [extensions/item_service.gd](mods-unpacked/StrawHat-Luffy/extensions/item_service.gd) |
-| 游戏里的简中和英文名称 | [mod_main.gd](mods-unpacked/StrawHat-Luffy/mod_main.gd) 中的 `NAMES` |
+| 霸气、伙伴触发和战斗数值 | [content/training.gd](mods-unpacked/StrawHat-Luffy/content/training.gd) · [content/battle_training.gd](mods-unpacked/StrawHat-Luffy/content/battle_training.gd) |
+| 游戏里的简中和英文名称 | [localization/text.gd](mods-unpacked/StrawHat-Luffy/localization/text.gd) 中的 `NAMES` |
 
-### 目标结构
+### 内容目录
 
 下列路径相对于 `mods-unpacked/StrawHat-Luffy/`。从新增内容开始按类别归档，首轮重构用现有路径读取 1.0.0 的资源。 [ModLoader 目录规范](https://wiki.godotmodding.com/guides/modding/mod_structure/)
 

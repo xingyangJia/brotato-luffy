@@ -15,19 +15,28 @@ const REACH = [175, 185, 195, 205]
 
 
 static func create_weapons() -> Array:
+	return create_family(WEAPON_ID, "STRAWHAT_WEAPON_RUBBER_PISTOL", RUBBER_PISTOL_SCENE,
+		RUBBER_PISTOL_ICON, DAMAGE, REACH, 1.0, 1.0)
+
+
+static func create_family(id: String, label: String, scene: PackedScene, icon: Texture,
+		damage: Array, reach: Array, cooldown: float, knockback: float, templates: Array = FIST_TIERS) -> Array:
 	var weapons := []
 	var next_tier: WeaponData = null
-	for tier in range(FIST_TIERS.size() - 1, -1, -1):
-		var template: WeaponData = load(FIST_TIERS[tier])
+	for tier in range(templates.size() - 1, -1, -1):
+		var template: WeaponData = load(templates[tier])
 		var weapon: WeaponData = template.duplicate()
-		var stats: MeleeWeaponStats = template.stats.duplicate()
-		stats.damage = DAMAGE[tier]
-		stats.max_range = REACH[tier]
-		weapon.my_id = WEAPON_ID + "_" + str(tier + 1)
-		weapon.weapon_id = WEAPON_ID
-		weapon.name = "STRAWHAT_WEAPON_RUBBER_PISTOL"
-		weapon.icon = RUBBER_PISTOL_ICON
-		weapon.scene = RUBBER_PISTOL_SCENE
+		var stats: WeaponStats = template.stats.duplicate()
+		stats.damage = damage[tier]
+		stats.max_range = reach[tier]
+		stats.cooldown = int(round(stats.cooldown * cooldown))
+		stats.knockback = int(round(stats.knockback * knockback))
+		weapon.tier = tier
+		weapon.my_id = id + "_" + str(tier + 1)
+		weapon.weapon_id = id
+		weapon.name = label
+		weapon.icon = icon
+		weapon.scene = scene
 		weapon.stats = stats
 		weapon.upgrades_into = next_tier
 		weapon._generate_hashes()

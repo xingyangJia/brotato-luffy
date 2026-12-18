@@ -1,6 +1,7 @@
 extends Reference
 
 enum Form { BASE, SECOND, THIRD, BOUNDMAN, SNAKEMAN, FIFTH }
+enum Attack { PISTOL, GATLING, AXE, BAZOOKA }
 
 const CHARACTER_ID = "character_strawhat_luffy"
 const SHOP_FORMS = [Form.BASE, Form.SECOND, Form.THIRD, Form.BOUNDMAN, Form.SNAKEMAN]

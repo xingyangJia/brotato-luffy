@@ -1,0 +1,38 @@
+extends Reference
+
+const NAMES = {
+	"en": {
+		"ZORO_CHARACTER": "Zoro",
+		"ZORO_PASSIVE": "Build sword focus by moving with Wind Cutter or holding your ground with Breakwater. The next primary hit uses that weapon's focus.",
+		"ZORO_SWIFT": "Wind Cutter",
+		"ZORO_SWIFT_DESC": "Move 220 units to ready a narrow follow-up that deals 62% damage to up to 3 enemies. The follow-up grants a brief 15% speed boost.",
+		"ZORO_HEAVY": "Twin Breakwater",
+		"ZORO_HEAVY_DESC": "Hold position for 1.2 seconds to ready a forward sweep that adds 78% damage to up to 5 enemies. Full focus holds briefly while moving.",
+		"ZORO_ITEM_SURF_WRAPS": "Surf Wraps",
+		"ZORO_ITEM_SURF_WRAPS_DESC": "Wind Cutter readies after 20% less movement.",
+		"ZORO_ITEM_HONING_STONE": "Honing Stone",
+		"ZORO_ITEM_HONING_STONE_DESC": "Twin Breakwater readies after 0.9 seconds in place.",
+		"ZORO_BOARD": "Sword focus",
+		"ZORO_SWIFT_FOCUS": "Wind step",
+		"ZORO_HEAVY_FOCUS": "Grounded stance",
+		"ZORO_READY": "%s ready",
+		"ZORO_MOVEMENT_BUFF": "Speed up",
+	},
+	"zh": {
+		"ZORO_CHARACTER": "索隆",
+		"ZORO_PASSIVE": "疾风快刀通过移动积累剑势，双刀断浪通过停步积累剑势。蓄满后，由对应武器的下一次主击释放。",
+		"ZORO_SWIFT": "疾风快刀",
+		"ZORO_SWIFT_DESC": "移动 220 像素蓄势，下一次主击沿窄线追斩至多 3 名敌人，追加 62% 伤害并短暂提速 15%。",
+		"ZORO_HEAVY": "双刀断浪",
+		"ZORO_HEAVY_DESC": "停步 1.2 秒蓄势，下一次主击横扫前方至多 5 名敌人，追加 78% 伤害。蓄满后可以短暂衔接走位。",
+		"ZORO_ITEM_SURF_WRAPS": "踏浪绑带",
+		"ZORO_ITEM_SURF_WRAPS_DESC": "疾风快刀所需的蓄势移动距离减少 20%。",
+		"ZORO_ITEM_HONING_STONE": "沉锻砥石",
+		"ZORO_ITEM_HONING_STONE_DESC": "双刀断浪的停步蓄势只需 0.9 秒。",
+		"ZORO_BOARD": "剑势",
+		"ZORO_SWIFT_FOCUS": "踏风",
+		"ZORO_HEAVY_FOCUS": "定势",
+		"ZORO_READY": "%s就绪",
+		"ZORO_MOVEMENT_BUFF": "提速中",
+	},
+}

@@ -1,65 +1,101 @@
 extends "res://singletons/item_service.gd"
 
-const LUFFY_CONTENT = preload("res://mods-unpacked/StrawHat-Luffy/content/luffy_content.gd")
-const GEARS = preload("res://mods-unpacked/StrawHat-Luffy/content/gears.gd")
-const LUFFY_CHARACTER = preload("res://mods-unpacked/StrawHat-Luffy/content/luffy.tres")
-const LUFFY_ITEMS = [
-	preload("res://mods-unpacked/StrawHat-Luffy/content/straw_hat.tres"),
-	preload("res://mods-unpacked/StrawHat-Luffy/content/bone_meat.tres")
-]
-const LUFFY_CRATE_WEAPON_CHANCE = 0.15
+const CATALOG = preload("res://mods-unpacked/StrawHat-Luffy/content/catalog.gd")
+const CRATE_WEAPON_CHANCE = 0.15
 
-var _luffy_exclusives := []
-var _luffy_unlocked_loot := []
+var _registered := false
+var _exclusive_owners := {}
+var _exclusive_resources := []
+var _unlocked_exclusives := []
 
 
 func init_dlc_content() -> void:
-	# ProgressData calls this before it loads a run or unlocks default content.
-	if _luffy_exclusives.empty():
-		_register_luffy_content()
+	if not _registered:
+		_register_content()
 	.init_dlc_content()
 
 
-func _register_luffy_content() -> void:
-	var rubber_pistol_tiers := LUFFY_CONTENT.create_weapons()
-	LUFFY_CHARACTER.starting_weapons = [rubber_pistol_tiers[0]]
-	base_game_item_set.characters.append(LUFFY_CHARACTER)
-	base_game_item_set.weapons.append_array(rubber_pistol_tiers)
-	base_game_item_set.items.append_array(LUFFY_ITEMS)
-	_luffy_exclusives = rubber_pistol_tiers + LUFFY_ITEMS
+func _register_content() -> void:
+	_registered = true
+	var entries := CATALOG.entries()
+	var starters := {}
+	for entry in entries.weapons:
+		_register_equipment(entry, base_game_item_set.weapons)
+		var first: WeaponData = entry.resources[0]
+		starters[first.weapon_id] = first
+	for entry in entries.items:
+		_register_equipment(entry, base_game_item_set.items)
+	for entry in entries.characters:
+		var character: CharacterData = entry.resource
+		character.starting_weapons = []
+		for family in entry.starter_families:
+			character.starting_weapons.append(starters[family])
+		base_game_item_set.characters.append(character)
 	invalidate_characters_cache()
 	invalidate_weapons_cache()
 	invalidate_items_cache()
 
 
+func _register_equipment(entry: Dictionary, destination: Array) -> void:
+	destination.append_array(entry.resources)
+	if entry.owners.empty():
+		return
+	for resource in entry.resources:
+		_exclusive_owners[resource.my_id] = entry.owners
+		_exclusive_resources.append(resource)
+
+
 func init_unlocked_pool() -> void:
 	.init_unlocked_pool()
-	_luffy_unlocked_loot.clear()
-	for item in _luffy_exclusives:
-		var entry_type: int = TierData.WEAPONS if item is WeaponData else TierData.ITEMS
+	_unlocked_exclusives.clear()
+	for item in _exclusive_resources:
+		var type: int = TierData.WEAPONS if item is WeaponData else TierData.ITEMS
 		var tier: Array = _tiers_data[item.tier]
-		if tier[entry_type].has(item):
-			_luffy_unlocked_loot.append(item)
-			tier[entry_type].erase(item)
-			# The vanilla last-resort draw reads _tiers_data directly.
-			tier[TierData.ALL_ITEMS].erase(item)
+		if tier[type].has(item):
+			_unlocked_exclusives.append(item)
+		tier[type].erase(item)
+		# The native last-resort draw reads this combined list.
+		tier[TierData.ALL_ITEMS].erase(item)
 
 
 func update_pools(pool: Array, backup_pool: Array, player_index: int, item_tier: int, type: int) -> void:
 	.update_pools(pool, backup_pool, player_index, item_tier, type)
-	if not GEARS.is_luffy_player(player_index):
+	var character = RunData.get_player_character(player_index)
+	if character == null:
 		return
-	for item in _luffy_unlocked_loot:
-		var entry_type: int = TierData.WEAPONS if item is WeaponData else TierData.ITEMS
-		if item.tier == item_tier and (type == entry_type or type == TierData.ALL_ITEMS):
+	for item in _unlocked_exclusives:
+		var item_type: int = TierData.WEAPONS if item is WeaponData else TierData.ITEMS
+		if item.tier == item_tier and (type == item_type or type == TierData.ALL_ITEMS) and character.my_id in _exclusive_owners[item.my_id]:
 			pool.append(item)
 			backup_pool.append(item)
 
 
+func strawhat_voyage_prizes(wave: int, count: int) -> Array:
+	var tier := 2 if wave >= 12 else 1
+	var available: Array = _tiers_data[tier][TierData.ITEMS]
+	var pool := []
+	for item in available:
+		if item is ItemData and item.max_nb < 0:
+			pool.append(item.my_id)
+	if pool.size() < count:
+		return []
+	var prizes := []
+	for _i in range(count):
+		var index := randi() % pool.size()
+		prizes.append(pool[index])
+		pool.remove(index)
+	return prizes
+
+
 func process_item_box(consumable_data: ConsumableData, wave: int, player_index: int) -> ItemParentData:
 	var loot: ItemParentData = .process_item_box(consumable_data, wave, player_index)
-	if loot is ItemData and GEARS.is_luffy_player(player_index) and Utils.get_chance_success(LUFFY_CRATE_WEAPON_CHANCE):
-		for gear in _luffy_unlocked_loot:
-			if gear is WeaponData and gear.tier == loot.tier and RunData.can_take_weapon(gear, player_index):
-				return apply_item_effect_modifications(gear, player_index)
-	return loot
+	var character = RunData.get_player_character(player_index)
+	if not loot is ItemData or character == null:
+		return loot
+	var candidates := []
+	for item in _unlocked_exclusives:
+		if item is WeaponData and item.tier == loot.tier and character.my_id in _exclusive_owners[item.my_id] and RunData.can_take_weapon(item, player_index):
+			candidates.append(item)
+	if candidates.empty() or not Utils.get_chance_success(CRATE_WEAPON_CHANCE):
+		return loot
+	return apply_item_effect_modifications(candidates[randi() % candidates.size()], player_index)
