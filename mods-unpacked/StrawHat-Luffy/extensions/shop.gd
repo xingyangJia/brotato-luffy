@@ -165,16 +165,16 @@ func _strawhat_voyage_open_slot() -> int:
 	return -1
 
 
-func _strawhat_voyage_weapon() -> WeaponData:
+func _strawhat_voyage_weapon(min_tier: int) -> WeaponData:
 	var character: CharacterData = RunData.get_player_character(0)
 	for equipped in RunData.get_player_weapons_ref(0):
 		for starter in character.starting_weapons:
 			if starter.weapon_id != equipped.weapon_id:
 				continue
-			# Prefer tier I, then check for a legal merge when all slots are full.
+			# Start at the boosted tier and still require a legal merge when full.
 			var candidate: WeaponData = starter
 			while candidate != null:
-				if RunData.can_take_weapon(candidate, 0):
+				if candidate.tier >= min_tier and RunData.can_take_weapon(candidate, 0):
 					return candidate
 				candidate = candidate.upgrades_into
 	return null
@@ -183,9 +183,12 @@ func _strawhat_voyage_weapon() -> WeaponData:
 func _strawhat_voyage_directed_reroll() -> bool:
 	if not strawhat_voyage_can_reroll():
 		return false
-	var guided: Resource = _strawhat_voyage_weapon()
+	# Each entry is [item ID hash, tier increase]. The native roll consumes one.
+	var boosts: Array = RunData.get_player_effects(0)[Keys.increase_tier_on_reroll_hash]
+	var tier_bonus := 0 if boosts.empty() else int(boosts[0][1])
+	var guided: Resource = _strawhat_voyage_weapon(tier_bonus)
 	if guided == null:
-		var rewards: Array = ItemService.strawhat_voyage_prizes(RunData.current_wave, 1)
+		var rewards: Array = ItemService.strawhat_voyage_prizes(RunData.current_wave, 1, tier_bonus)
 		if not rewards.empty():
 			guided = strawhat_voyage_item(rewards[0])
 	if guided == null:

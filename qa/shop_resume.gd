@@ -146,6 +146,74 @@ func _set_offer(shop, index: int, item: Resource) -> void:
 	shop._strawhat_voyage_slots()[index].set_shop_item(item, 15)
 
 
+func _test_voyage_bans():
+	var shop = yield(_shop([3, 3, 3, 3, 3, 3]), "completed")
+	# Replay the same draw after banning it. The pool can differ between DLC sets.
+	var draw_seed := 114
+	seed(draw_seed)
+	var id: String = ItemService.strawhat_voyage_prizes(15, 1)[0]
+	_set_offer(shop, 0, shop.strawhat_voyage_item(id))
+	shop._strawhat_voyage_slots()[0].ban_item()
+	yield(_frames(5), "completed")
+	var banned: Array = RunData.get_player_banned_items(0)
+	_check(banned.size() == 1 and banned[0].my_id == id, "native shop banned " + id)
+	var route = _win_breakout()
+	seed(draw_seed)
+	_check(shop.strawhat_voyage_peek_treasure() and route.treasure_item != id, "cargo excludes banned item")
+	seed(draw_seed)
+	_check(shop.strawhat_voyage_claim() and shop._strawhat_voyage_slots()[0].item_data.my_id != id,
+		"guided fallback excludes banned item")
+	seed(draw_seed)
+	_check(shop.strawhat_book_voyage(VOYAGE.Job.ESCORT) and route.escort_prizes.size() == 2
+		and not id in route.escort_prizes and route.escort_prizes[0] != route.escort_prizes[1],
+		"escort offers two distinct non-banned prizes")
+	var cargo: String = route.treasure_item
+	var prizes: Array = route.escort_prizes.duplicate()
+	shop = yield(_continue_shop(), "completed")
+	route = RunData.strawhat_voyage
+	seed(draw_seed)
+	_check(route.treasure_item == cargo and route.escort_prizes == prizes
+		and not id in ItemService.strawhat_voyage_prizes(15, 2), "Continue keeps offers and filters new draws")
+
+
+func _test_goldfish():
+	var shop = yield(_shop(), "completed")
+	var route = _win_breakout()
+	route.reveal_treasure(15, "item_goldfish")
+	_check(shop.strawhat_voyage_buy_treasure(), "buy Goldfish from cargo")
+	RunData.add_item(shop.strawhat_voyage_item("item_goldfish"), 0)
+	var slots = shop._strawhat_voyage_slots()
+	for card in slots:
+		card._on_LockButton_toggled(true)
+	_check(not shop.strawhat_voyage_claim() and route.can_claim(15)
+		and RunData.get_player_effects(0)[Keys.increase_tier_on_reroll_hash].size() == 2,
+		"all locked preserves both Goldfish and the refresh")
+	slots[0]._on_LockButton_toggled(false)
+	var wallet: int = RunData.get_player_gold(0)
+	var upgraded: String = RunData.get_player_weapons_ref(0)[0].upgrades_into.my_id
+	_check(shop.strawhat_voyage_claim() and slots[3].item_data.my_id == upgraded and not slots[3].locked
+		and RunData.get_player_gold(0) == wallet and shop._paid_reroll_count[0] == 0
+		and RunData.get_player_effects(0)[Keys.increase_tier_on_reroll_hash].size() == 1,
+		"Goldfish boosts only the unlocked guided weapon to tier II and consumes one charge")
+	shop = yield(_continue_shop(), "completed")
+	_check(shop._strawhat_voyage_slots()[3].item_data.my_id == upgraded and not shop.strawhat_voyage_claim()
+		and RunData.get_player_effects(0)[Keys.increase_tier_on_reroll_hash].size() == 1,
+		"Continue preserves the tier II offer and one remaining Goldfish")
+
+
+func _test_goldfish_full(tier: int):
+	var shop = yield(_shop([tier, tier, tier, tier, tier, tier]), "completed")
+	_win_breakout()
+	RunData.add_item(shop.strawhat_voyage_item("item_goldfish"), 0)
+	_check(shop.strawhat_voyage_claim(), "Goldfish refresh with six tier %d weapons" % (tier + 1))
+	var offer = shop._strawhat_voyage_slots()[0].item_data
+	if tier == 1:
+		_check(offer is WeaponData and offer.tier == 1 and RunData.can_take_weapon(offer, 0),
+			"boosted weapon is a legal tier II merge")
+	else:
+		_check(offer is ItemData and offer.tier == 3, "no eligible boosted weapon gives a tier IV item")
+
+
 func _test_voyage_display(escort: bool):
 	var shop = yield(_shop(), "completed")
 	var slots = shop._strawhat_voyage_slots()
@@ -243,6 +311,10 @@ func _run() -> void:
 		yield(_test_locks(8, true), "completed")
 		for tier in [1, 2, 3]:
 			yield(_test_full_inventory(tier), "completed")
+		yield(_test_voyage_bans(), "completed")
+		yield(_test_goldfish(), "completed")
+		for tier in [0, 1, 3]:
+			yield(_test_goldfish_full(tier), "completed")
 		for flag in [false, true]:
 			yield(_test_voyage_display(flag), "completed")
 			yield(_test_sold_out(flag), "completed")

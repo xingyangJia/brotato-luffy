@@ -70,12 +70,18 @@ func update_pools(pool: Array, backup_pool: Array, player_index: int, item_tier:
 			backup_pool.append(item)
 
 
-func strawhat_voyage_prizes(wave: int, count: int) -> Array:
-	var tier := 2 if wave >= 12 else 1
+func strawhat_voyage_prizes(wave: int, count: int, tier_bonus: int = 0) -> Array:
+	var base_tier := 2 if wave >= 12 else 1
+	var tier: int = clamp(base_tier + tier_bonus, 0, 3)
 	var available: Array = _tiers_data[tier][TierData.ITEMS]
+	# Compare IDs because a saved ban may reference a different resource instance.
+	var banned := {}
+	for item in RunData.get_player_banned_items(0):
+		if item is ItemData:
+			banned[item.my_id] = true
 	var pool := []
 	for item in available:
-		if item is ItemData and item.max_nb < 0:
+		if item is ItemData and item.max_nb < 0 and not banned.has(item.my_id):
 			pool.append(item.my_id)
 	if pool.size() < count:
 		return []

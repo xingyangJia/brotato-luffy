@@ -8,7 +8,9 @@
 
 ## 本地试玩
 
-[下载 1.8.4 修复包](dist/StrawHat-Luffy-1.8.4.zip) · [商店与续局回归测试](qa/shop_resume.gd)
+[下载 1.8.5 修复包](dist/StrawHat-Luffy-1.8.5.zip) · [商店与续局回归测试](qa/shop_resume.gd)
+
+1.8.5 修复了两处悬赏航线问题。宝船、护送和突围新抽取的道具会排除本局已禁用的道具。已探查的货物和已接单的护送奖励保持不变。持有金鱼时，突围定向武器从 II 阶开始筛选。武器栏已满且没有符合条件的合成时，改为提供升一阶的道具。每次刷新只消耗一条金鱼。
 
 1.8.4 修复了三处商店问题。买空货架后领取「突围」奖励，原版赠送的免费刷新在续局后仍可使用。武器栏已满时，定向刷新会检查已装备系列中可合成的阶级。购买宝船货物或领取护送道具后，道具栏和货架上的属性预览会立即更新。
 
@@ -78,7 +80,7 @@
 
 ## 提交 Steam 创意工坊
 
-1. 本地试玩后，准备 [Mod ZIP](dist/StrawHat-Luffy-1.8.4.zip) 和 [512 × 512 工坊封面](workshop/cover.png)。
+1. 本地试玩后，准备 [Mod ZIP](dist/StrawHat-Luffy-1.8.5.zip) 和 [512 × 512 工坊封面](workshop/cover.png)。
 2. 在 Steam 的游戏属性中打开「测试版」，选择 modding 分支。从 Steam 启动游戏时选择工坊上传器。
 3. 在上传器选择 ZIP 和封面。首发时留空 Workshop ID。更新时填工坊页面网址里的条目 ID。
 4. 上传后从 Steam 的创意工坊进入条目页面，填写下方标题和简介。Steam 默认隐藏新条目，可在页面上调整可见性。上传前按 Steam 协议确认所用内容的权利。 [工坊上传指南](https://steamcommunity.com/sharedfiles/filedetails/?id=2931079751) · [Steam 订户协议](https://store.steampowered.com/subscriber_agreement/)

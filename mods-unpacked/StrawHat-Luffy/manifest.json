@@ -1,7 +1,7 @@
 {
   "name": "Luffy",
   "namespace": "StrawHat",
-  "version_number": "1.8.4",
+  "version_number": "1.8.5",
   "description": "Play as Luffy, Zoro, Nami or Sanji. Each has their own gear and combat style, from Gear forms and sword techniques to weather control and moving kick combos. Includes Haki, crew support and voyage contracts for Luffy.",
   "website_url": "",
   "dependencies": [],
